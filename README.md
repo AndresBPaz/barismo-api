@@ -158,4 +158,4 @@ postman/            colección para pruebas
 ## Autores
 
 - Andrés David Bolaños Paz
-- *(compañero/a)*
+- *Carlos Alberto Saenz Moreno*
