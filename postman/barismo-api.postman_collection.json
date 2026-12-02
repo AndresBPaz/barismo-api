@@ -1,0 +1,964 @@
+{
+  "info": {
+    "name": "Barismo API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección de la API de barismo. Ejecuta las carpetas en orden: los tokens e ids se guardan solos en las variables de la colección."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "variedadId",
+      "value": ""
+    },
+    {
+      "key": "recetaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Salud",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "salud"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Demo (3 minutos)",
+      "item": [
+        {
+          "name": "Registro usuario normal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Barista Demo\",\n  \"email\": \"barista@demo.com\",\n  \"password\": \"Clave12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login usuario normal (guarda token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"token\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"barista@demo.com\",\n  \"password\": \"Clave12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear variedad CON token (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.id) pm.collectionVariables.set(\"variedadId\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tabi\",\n  \"especie\": \"arabica\",\n  \"origen\": \"Nariño, Colombia\",\n  \"proceso\": \"lavado\",\n  \"altitudMsnm\": 1900,\n  \"notasSabor\": [\n    \"naranja\",\n    \"caramelo\"\n  ],\n  \"puntajeSca\": 86\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear variedad SIN token (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tabi\",\n  \"especie\": \"arabica\",\n  \"origen\": \"Nariño, Colombia\",\n  \"proceso\": \"lavado\",\n  \"altitudMsnm\": 1900,\n  \"notasSabor\": [\n    \"naranja\",\n    \"caramelo\"\n  ],\n  \"puntajeSca\": 86\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear receta CON token (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.id) pm.collectionVariables.set(\"recetaId\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Aeropress invertida\",\n  \"metodo\": \"aeropress\",\n  \"variedad\": \"{{variedadId}}\",\n  \"gramosCafe\": 17,\n  \"mlAgua\": 220,\n  \"temperaturaC\": 88,\n  \"tiempoSegundos\": 120,\n  \"molienda\": \"media\",\n  \"pasos\": [\n    \"Invertir la Aeropress\",\n    \"Agregar café y agua\",\n    \"Infusionar 1:30\",\n    \"Prensar 30 s\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar receta usuario normal (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"tokenAdmin\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@barismo.com\",\n  \"password\": \"Admin12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar receta admin (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Perfil (ruta protegida)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "perfil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login credenciales malas (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"barista@demo.com\",\n  \"password\": \"incorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registro con rol (400, no se permite)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pillo\",\n  \"email\": \"pillo@demo.com\",\n  \"password\": \"Clave12345\",\n  \"rol\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Variedades",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades?especie=arabica&proceso=lavado&origen=colombia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ],
+              "query": [
+                {
+                  "key": "especie",
+                  "value": "arabica"
+                },
+                {
+                  "key": "proceso",
+                  "value": "lavado"
+                },
+                {
+                  "key": "origen",
+                  "value": "colombia"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver una",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recetas de una variedad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}",
+                "recetas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pacamara\",\n  \"especie\": \"arabica\",\n  \"origen\": \"Nariño, Colombia\",\n  \"proceso\": \"lavado\",\n  \"altitudMsnm\": 1900,\n  \"notasSabor\": [\n    \"naranja\",\n    \"caramelo\"\n  ],\n  \"puntajeSca\": 86\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear inválida (400 Zod)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"X\",\n  \"especie\": \"otra\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reemplazar (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tabi\",\n  \"especie\": \"arabica\",\n  \"origen\": \"Nariño, Colombia\",\n  \"proceso\": \"honey\",\n  \"altitudMsnm\": 1900,\n  \"notasSabor\": [\n    \"naranja\",\n    \"caramelo\"\n  ],\n  \"puntajeSca\": 86\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar parcial (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntajeSca\": 87.5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver id inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "000000000000000000000000"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar usuario normal (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar admin (200, o 409 si tiene recetas)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/variedades/{{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "variedades",
+                "{{variedadId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Recetas",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas?metodo=aeropress&variedad={{variedadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas"
+              ],
+              "query": [
+                {
+                  "key": "metodo",
+                  "value": "aeropress"
+                },
+                {
+                  "key": "variedad",
+                  "value": "{{variedadId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver una",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.id) pm.collectionVariables.set(\"recetaId\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Aeropress invertida\",\n  \"metodo\": \"aeropress\",\n  \"variedad\": \"{{variedadId}}\",\n  \"gramosCafe\": 17,\n  \"mlAgua\": 220,\n  \"temperaturaC\": 88,\n  \"tiempoSegundos\": 120,\n  \"molienda\": \"media\",\n  \"pasos\": [\n    \"Invertir la Aeropress\",\n    \"Agregar café y agua\",\n    \"Infusionar 1:30\",\n    \"Prensar 30 s\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear con variedad inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Aeropress invertida\",\n  \"metodo\": \"aeropress\",\n  \"variedad\": \"000000000000000000000000\",\n  \"gramosCafe\": 17,\n  \"mlAgua\": 220,\n  \"temperaturaC\": 88,\n  \"tiempoSegundos\": 120,\n  \"molienda\": \"media\",\n  \"pasos\": [\n    \"Invertir la Aeropress\",\n    \"Agregar café y agua\",\n    \"Infusionar 1:30\",\n    \"Prensar 30 s\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reemplazar (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Aeropress invertida\",\n  \"metodo\": \"aeropress\",\n  \"variedad\": \"{{variedadId}}\",\n  \"gramosCafe\": 17,\n  \"mlAgua\": 240,\n  \"temperaturaC\": 88,\n  \"tiempoSegundos\": 120,\n  \"molienda\": \"media\",\n  \"pasos\": [\n    \"Invertir la Aeropress\",\n    \"Agregar café y agua\",\n    \"Infusionar 1:30\",\n    \"Prensar 30 s\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar parcial (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temperaturaC\": 85\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar usuario normal (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar admin (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/{{recetaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "{{recetaId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Errores",
+      "item": [
+        {
+          "name": "Ruta inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "no-existe"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Id mal formado (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recetas/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recetas",
+                "123"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
